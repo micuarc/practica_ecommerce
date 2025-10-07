@@ -15,10 +15,18 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path
+from django.conf import settings
 from core import views as core_views
+from tienda import views as tienda_views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', core_views.index, name="index"),
-    path('category', core_views.category, name="category")
-]
+    path('category', core_views.category, name="category"),
+    path('producto/<int:id>/', tienda_views.producto_detalle, name='producto_detalle'),
+    ]
+
+if settings.DEBUG:
+    from django.conf.urls.static import static
+    urlpatterns += static(settings.MEDIA_URL,
+                          document_root=settings.MEDIA_ROOT)

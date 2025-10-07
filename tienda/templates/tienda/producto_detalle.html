@@ -1,0 +1,65 @@
+{% extends 'core/base.html' %}
+{% load static %}
+{% load humanize %}
+{% load l10n %}
+
+
+
+{% block title %}{{ producto.nombre_producto }}{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.7.2/font/bootstrap-icons.css">
+
+<div class="container mt-5">
+    <div class="row">
+        <!-- imagenes del producto -->
+        <div class="col-md-6 mb-4">
+            <img src="{{ producto.imagen_principal.url }}" alt="{{ producto.nombre_producto }}"
+                class="img-fluid rounded mb-3 product-image" id="mainImage">
+            <div class="d-flex justify-content-between">
+                <!-- aca se agregan mas imagenes en caso de tener-->
+                {% for i, imagen in producto.productoimagenes_set.all|slice:":4" %}
+                <img src="{{ imagen.imagen.url }}" alt="Miniatura alternativa de {{ producto.nombre_producto }}"
+                    class="thumbnail rounded {% if forloop.first %}active{% endif %}"
+                    onclick="changeImage(event, this.src)">
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- detalles del producto -->
+        <div class="col-md-6">
+            <h2 class="mb-3">{{ producto.nombre_producto }}</h2>
+            <div class="mb-3">
+                <span class="h4 me-2">{{ producto.precio_clp }}</span>
+            </div>
+            <p class="mb-4">{{ producto.detalle|linebreaks }}</p>
+            <p><b>Categoría:</b> {{ producto.categoria.nombre_categoria }}</p>
+            <p><b> Tipo{% if producto.tipos_alimentacion.count > 1 %}s{% endif %} de alimentación:
+                </b>
+                {% for tipo in producto.tipos_alimentacion.all %}
+                {{ tipo.tipo_alimentacion }}{% if not forloop.last %}, {% endif %}
+                {% endfor %}
+            </p>
+            <div class="mb-4">
+                <label for="quantity" class="form-label"><b>Cantidad:</b></label>
+                <input type="number" class="form-control" id="quantity" value="1" min="1" style="width: 80px;">
+            </div>
+            <button class="btn btn-primary btn-lg mb-3 me-2">
+                <i class="bi bi-cart-plus"></i> Agregar al carrito
+            </button>
+            <button class="btn btn-outline-secondary btn-lg mb-3">
+                <i class="bi bi-heart"></i> Favorito
+            </button>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    function changeImage(event, src) {
+        document.getElementById('mainImage').src = src;
+        document.querySelectorAll('.thumbnail').forEach(thumb => thumb.classList.remove('active'));
+        event.target.classList.add('active');
+    }
+</script>
+{% endblock %}
