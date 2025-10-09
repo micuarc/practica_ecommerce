@@ -1,0 +1,43 @@
+{% extends 'core/base.html' %}
+{% load static %}
+{%block title%} Encuéntranos {%endblock%}
+{% block content %}
+<section class="container py-5" id="contact">
+    <h2 class="text-center mb-5">Encuéntranos</h2>
+
+    <div class="row g-4">
+
+        <!-- Form -->
+
+        <div class="col-lg-6">
+            <p>Nos encontramos ubicados en <b>Ongolmo #1314, Concepción</b>.
+                <br>Si tienes alguna consulta, puedes llenar este formulario.
+            </p>
+            <form>
+                <div class="mb-3">
+                    <label for="name" class="form-label fw-bold">Nombre</label>
+                    <input type="text" class="form-control" id="name" placeholder="Tu nombre">
+                </div>
+                <div class="mb-3">
+                    <label for="email" class="form-label fw-bold">Correo electrónico</label>
+                    <input type="email" class="form-control" id="email" placeholder="ejemplo@gmail.com">
+                </div>
+                <div class="mb-3">
+                    <label for="message" class="form-label fw-bold">Tu mensaje</label>
+                    <textarea class="form-control" id="message" rows="5"
+                        placeholder="Escribe aquí tu consulta"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Enviar</button>
+            </form>
+        </div>
+
+        <!-- Google Maps -->
+        <div class="col-lg-6">
+            <div style="height:100%">
+                <iframe
+                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3194.139366477733!2d-73.05127198830766!3d-36.81518017212715!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x9669b5c9b8279bf1%3A0x9955f2849060f9cc!2zT25nb2xtbyAxMzE0LCA0MDgxMzU1IENvbmNlcGNpw7NuLCBCw61vIELDrW8sIENoaWxl!5e0!3m2!1sen!2sid!4v1759978289018!5m2!1sen!2si"
+                    width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
+            </div>
+        </div>
+    </div>
+</section>{%endblock%}

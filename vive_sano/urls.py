@@ -15,15 +15,19 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path
-from django.conf import settings
 from core import views as core_views
 from tienda import views as tienda_views
+from django.conf import settings
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', core_views.index, name="index"),
-    path('category', core_views.category, name="category"),
+    path('category/', core_views.category, name="category"),
+    path('despachos/', core_views.despachos, name="despachos"),
+    path('registro', core_views.registro, name="registro"),
+    path('encuentranos', core_views.encuentranos, name="encuentranos"),
     path('producto/<int:id>/', tienda_views.producto_detalle, name='producto_detalle'),
+    path('productos_por_categoria/<str:nombre_categoria>/', tienda_views.productos_por_categoria, name='productos_por_categoria'),
     ]
 
 if settings.DEBUG:

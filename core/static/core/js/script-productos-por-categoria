@@ -1,0 +1,13 @@
+    document.addEventListener('DOMContentLoaded', function () {
+        const detailButtons = document.querySelectorAll('.detail-btn');
+        const modalTitle = document.querySelector('#productDetailModalLabel');
+        const modalBody = document.querySelector('#productDetailModal .modal-body');
+
+        detailButtons.forEach(button => {
+            button.addEventListener('click', function () {
+                const productData = JSON.parse(this.getAttribute('data-product'));
+                modalTitle.textContent = 'Detail ' + productData.title;
+                modalBody.textContent = productData.description;
+            });
+        });
+    });

@@ -28,12 +28,13 @@ class Producto(models.Model):
     updated = models.DateTimeField(auto_now=True)
     def __str__(self):
         return self.nombre_producto
+    
+    # función estática para mostrar los precios con formato chileno en el front
     @property
     def precio_clp(self):
         precio_str = str(self.precio)
         grupos_cdu = []
         cdu_actual = ""
-
         for digito in range(len(precio_str)-1, -1, -1):
             cdu_actual = precio_str[digito] + cdu_actual
             if len(cdu_actual) == 3:

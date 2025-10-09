@@ -4,6 +4,7 @@ from .models import Categoria, TipoAlimentacion, CondicionAlmacenamiento, Produc
 # Register your models here.
 class TiendaAdmin(admin.ModelAdmin):
     readonly_fields=('created', 'updated')
+    list_per_page = 5 
 
 admin.site.register(Categoria)
 admin.site.register(TipoAlimentacion)
