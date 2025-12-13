@@ -37,11 +37,34 @@ main {
  * `article` contexts in Chrome, Firefox, and Safari.
  */
 
-h1 {
-  font-size: 2em;
-  margin: 0.67em 0;
+h1,h2{
+    font-family: var(--heading-font);
+  color: #4CAF50;
+  font-weight: 700;
+
+}
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--heading-font);
+  color: var(--bs-dark);
+  font-weight: 700;
 }
 
+    .form-control {
+      border-color: #38a170 !important; /* Bootstrap success */
+    }
+    .form-control:focus {
+      border-color: #198754 !important;
+      box-shadow: 0 0 0 0.2rem rgba(25, 135, 84, 0.25) !important;
+    }
+    /* Botones secundarios para contraste */
+    .btn-link {
+      color: #198754;
+    }
+
+    
 /* Grouping content
    ========================================================================== */
 

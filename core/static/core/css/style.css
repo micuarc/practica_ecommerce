@@ -146,8 +146,14 @@ body {
 body {
   letter-spacing: 0.03em;
 }
-h1,
-h2,
+
+
+h1,h2{
+    font-family: var(--heading-font);
+  color: #4CAF50;
+  font-weight: 700;
+
+}
 h3,
 h4,
 h5,
@@ -156,6 +162,7 @@ h6 {
   color: var(--bs-dark);
   font-weight: 700;
 }
+
 .breadcrumb.text-white {
   --bs-breadcrumb-divider-color: #fff;
   --bs-breadcrumb-item-active-color: var(--bs-primary);
@@ -622,6 +629,19 @@ a.btn-link.text-light:after {
 .navbar .megamenu {
   padding: 1rem;
 }
+
+    /* Inputs con borde verde consistente y sombra en foco */
+    .form-control {
+      border-color: #38a170 !important; /* Bootstrap success */
+    }
+    .form-control:focus {
+      border-color: #198754 !important;
+      box-shadow: 0 0 0 0.2rem rgba(25, 135, 84, 0.25) !important;
+    }
+    /* Botones secundarios para contraste */
+    .btn-link {
+      color: #198754;
+    }
 /* ============ desktop view ============ */
 @media all and (min-width: 992px) {
   .navbar .has-megamenu {

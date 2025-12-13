@@ -1,0 +1,33 @@
+{% extends 'core/base.html' %}
+{% load static %}
+{%block title%} Sugerencias de Productos {%endblock%}
+{% block content %}
+  <h2 class="py-3 text-center">Productos sugeridos por nuestros clientes</h>
+  <h4 class="py-3 text-center">GRAN CONCURSO</h4>
+  <p class="text-center">Tú mejor que nadie sabes qué necesitas. Sugiere productos para nuestra tienda <br>Si agregamos a nuestro catálogo un producto que sugeriste participas por una sorpresa.</p>
+  <p class="text-center"><a href="/sugerir-producto/" class="btn btn-primary" >Sugerir un producto</a></p>
+    {% if sugerencias %}
+    <div class="justify-content-center row g-6">
+    <div class="table-responsive col-lg-9">
+    <table class="table table-striped">
+      <thead>
+        <tr><th>ID</th><th>Título</th><th>Descripción</th><th>Fecha</th></tr>
+        </thead>
+        <tbody>
+        {% for s in sugerencias %}
+        <tr>
+          <td>{{ s.id }}</td>
+          <td>{{ s.titulo }}</td>
+          <td>{{ s.descripcion|truncatechars:200 }}</td>
+          <td>{{ s.fecha_creacion|date:"Y-m-d H:i" }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    </div>
+    </div>
+    {% else %}
+        <p class="text-center">No hay sugerencias todavía.</p>
+    {% endif %}
+    </div>
+{% endblock %}

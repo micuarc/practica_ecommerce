@@ -250,3 +250,23 @@ body.chocolat-open > .chocolat-image-wrapper {
 .chocolat-zoomable.chocolat-zooming-out .chocolat-img {
     transition: margin .2s ease;
 }
+
+h1,h2
+{
+font-family: var(--heading-font);
+  color: #4CAF50;
+  font-weight: 700;
+
+}
+
+.form-control {
+      border-color: #38a170 !important; /* Bootstrap success */
+    }
+    .form-control:focus {
+      border-color: #198754 !important;
+      box-shadow: 0 0 0 0.2rem rgba(25, 135, 84, 0.25) !important;
+    }
+    /* Botones secundarios para contraste */
+    .btn-link {
+      color: #198754;
+    }

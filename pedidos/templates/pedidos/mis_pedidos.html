@@ -1,0 +1,29 @@
+{% load static %}
+<!doctype html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Mis pedidos</title>
+</head>
+<body>
+    <h1>Mis pedidos</h1>
+
+    {% if pedidos %}
+        <ul>
+        {% for pedido in pedidos %}
+            <li>
+                <strong>Pedido #{{ pedido.id }}</strong> - {{ pedido.fecha }} - {{ pedido.estado }}
+                <ul>
+                {% for item in pedido.items.all %}
+                    <li>{{ item.cantidad }} x {{ item.producto.nombre_producto }}</li>
+                {% endfor %}
+                </ul>
+            </li>
+        {% endfor %}
+        </ul>
+    {% else %}
+        <p>No tienes pedidos.</p>
+    {% endif %}
+
+</body>
+</html>

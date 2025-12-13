@@ -26,6 +26,7 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700&family=Open+Sans:ital,wght@0,400;0,700;1,400;1,700&display=swap"
         rel="stylesheet">
+        <link rel="stylesheet" href="{% static 'core/css/input.css' %}">
 
     <!-- Símbolos categorías -->
     <link rel="stylesheet"
@@ -243,38 +244,36 @@
         <div class="offcanvas-body">
             <div class="order-md-last">
                 <h4 class="d-flex justify-content-between align-items-center mb-3">
-                    <span class="text-primary">Your cart</span>
-                    <span class="badge bg-primary rounded-pill">3</span>
+                    <span class="text-primary">Tu carrito</span>
+                    <span class="badge bg-primary rounded-pill">{{ cantidad_carrito }}</span>
                 </h4>
                 <ul class="list-group mb-3">
+                    {% if items_carrito %}
+                    {% for item in items_carrito %}
                     <li class="list-group-item d-flex justify-content-between lh-sm">
                         <div>
-                            <h6 class="my-0">Growers cider</h6>
-                            <small class="text-body-secondary">Brief description</small>
+                            <h6 class="my-0">{{ item.producto.nombre_producto }}</h6>
+                            <small class="text-body-secondary">Cantidad: {{ item.cantidad }}</small>
                         </div>
-                        <span class="text-body-secondary">$12</span>
+                        <div class="text-end">
+                            <div class="text-body-secondary">${{ item.producto.precio }}</div>
+                            <small class="text-muted">Sub: ${{ item.subtotal }}</small>
+                        </div>
                     </li>
-                    <li class="list-group-item d-flex justify-content-between lh-sm">
-                        <div>
-                            <h6 class="my-0">Fresh grapes</h6>
-                            <small class="text-body-secondary">Brief description</small>
-                        </div>
-                        <span class="text-body-secondary">$8</span>
-                    </li>
-                    <li class="list-group-item d-flex justify-content-between lh-sm">
-                        <div>
-                            <h6 class="my-0">Heinz tomato ketchup</h6>
-                            <small class="text-body-secondary">Brief description</small>
-                        </div>
-                        <span class="text-body-secondary">$5</span>
+                    {% endfor %}
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>Total</span>
+                        <strong>${{ total_carrito }}</strong>
                     </li>
                     <li class="list-group-item d-flex justify-content-between">
-                        <span>Total (USD)</span>
-                        <strong>$20</strong>
+                        <a href="{% url 'carrito:ver_carrito' %}" class="btn btn-sm btn-outline-secondary">Ver
+                            detalle</a>
+                        <a href="{% url 'pedidos:revisar' %}" class="btn btn-sm btn-primary">Finalizar compra</a>
                     </li>
+                    {% else %}
+                    <li class="list-group-item">No hay productos en el carrito.</li>
+                    {% endif %}
                 </ul>
-
-                <button class="w-100 btn btn-primary btn-lg" type="submit">Continue to checkout</button>
             </div>
         </div>
     </div>
@@ -443,9 +442,6 @@
                 <div class="col-lg">
                     <ul
                         class=" align-content-center navbar-nav list-unstyled d-flex flex-row gap-3 justify-content-center flex-wrap align-items-center mb-0 fw-bold text-uppercase text-dark">
-                        <li class="nav-item">
-                            <a href="{% url 'index' %}" class="nav-link pe-3">Inicio</a>
-                        </li>
                         <li class="nav-item dropdown">
                             <a href="#" class="nav-link dropdown-toggle pe-3" role="button"
                                 data-bs-toggle="dropdown">Categorías</a>
@@ -480,11 +476,15 @@
                                 <li><a href="{% url 'index' %}" class="dropdown-item">Orgánico</a></li>
                             </ul>
                         </li>
+                        <li class="nav-item">
+                            <a href="{% url 'sugerencias' %}" class="nav-link pe-3">Sugiere</a>
+                        </li>
+
                         <li class=" nav-item">
                             <a href="{% url 'despachos' %}" class="nav-link pe-3">Despachos</a>
                         </li>
                         <li class="nav-item">
-                            <a href="{% url 'encuentranos' %}" class="nav-link pe-3">Contacto</a>
+                            <a href="{% url 'contacto' %}" class="nav-link pe-3">Contacto</a>
                         </li>
                     </ul>
                 </div>
@@ -533,41 +533,55 @@
                         <img src="{% static 'core/images/logo.svg' %}" width="240" height="70" alt="logo">
                         <div class="social-links mt-3">
                             <ul class="d-flex list-unstyled gap-2">
+                                {% if link_facebook %}
                                 <li>
-                                    <a href="#" class="btn btn-outline-light">
+                                    <a href="{{ link_facebook}}" class="btn btn-outline-light">
                                         <svg width="16" height="16">
                                             <use xlink:href="#facebook"></use>
                                         </svg>
                                     </a>
                                 </li>
+                                {%endif%}
+
+                                {% if link_twitter %}
                                 <li>
-                                    <a href="#" class="btn btn-outline-light">
+                                    <a href="{{ link_twitter}}" class="btn btn-outline-light">
                                         <svg width="16" height="16">
                                             <use xlink:href="#twitter"></use>
                                         </svg>
                                     </a>
                                 </li>
+                                {%endif%}
+
+                                {% if link_youtube %}
                                 <li>
-                                    <a href="#" class="btn btn-outline-light">
+                                    <a href="{{link_youtube}}" class="btn btn-outline-light">
                                         <svg width="16" height="16">
                                             <use xlink:href="#youtube"></use>
                                         </svg>
                                     </a>
                                 </li>
+                                {%endif%}
+
+                                {% if link_instagram %}
                                 <li>
-                                    <a href="#" class="btn btn-outline-light">
+                                    <a href="{{link_instagram}}" class="btn btn-outline-light">
                                         <svg width="16" height="16">
                                             <use xlink:href="#instagram"></use>
                                         </svg>
                                     </a>
                                 </li>
+                                {%endif%}
+
+                                {% if link_mercadolibre %}
                                 <li>
-                                    <a href="#" class="btn btn-outline-light">
+                                    <a href="{{link_mercadolibre}}" class="btn btn-outline-light">
                                         <svg width="16" height="16">
                                             <use xlink:href="#amazon"></use>
                                         </svg>
                                     </a>
                                 </li>
+                                {%endif%}
                             </ul>
                         </div>
                     </div>

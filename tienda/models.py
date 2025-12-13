@@ -45,3 +45,22 @@ class Producto(models.Model):
             grupos_cdu.insert(0, cdu_actual)
 
         return "$" + ".".join(grupos_cdu)
+    
+    @property
+    def stock_obj(self):
+        """Devuelve el `ProductoStock` asociado; lo crea con 0 si no existe (sin usar signals)."""
+        try:
+            # import local para evitar ciclos al importar modelos
+            from stock.models import ProductoStock
+        except Exception:
+            return None
+        stock, _ = ProductoStock.objects.get_or_create(producto=self, defaults={'cantidad_disponible': 0})
+        return stock
+
+    @property
+    def cantidad_disponible(self):
+        """Conveniencia: devuelve la cantidad disponible o 0 si no hay registro."""
+        stock = self.stock_obj
+        if not stock:
+            return 0
+        return getattr(stock, 'cantidad_disponible', 0)

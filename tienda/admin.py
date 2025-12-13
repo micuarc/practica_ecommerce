@@ -3,8 +3,20 @@ from .models import Categoria, TipoAlimentacion, CondicionAlmacenamiento, Produc
 
 # Register your models here.
 class TiendaAdmin(admin.ModelAdmin):
-    readonly_fields=('created', 'updated')
-    list_per_page = 5 
+    readonly_fields = ('created', 'updated')
+    list_display = ('nombre_producto', 'categoria', 'precio', 'cantidad_disponible', 'condicion_almacenamiento', 'updated')
+    ordering = ('categoria', 'precio')
+    search_fields = ('nombre_producto', 'categoria__nombre_categoria')
+    list_filter = ('categoria', 'condicion_almacenamiento', 'tipos_alimentacion')
+    list_per_page = 5
+
+    def cantidad_disponible(self, obj):
+        try:
+            return obj.cantidad_disponible
+        except Exception:
+            return '—'
+    cantidad_disponible.short_description = 'Stock'
+
 
 admin.site.register(Categoria)
 admin.site.register(TipoAlimentacion)

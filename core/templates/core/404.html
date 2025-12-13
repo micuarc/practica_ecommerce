@@ -1,0 +1,13 @@
+{% extends 'core/base.html' %}
+{% load static %}
+{%block title%} Error: No encontrado {%endblock%}
+{% block content %}
+<div style="text-align:center; padding: 80px 20px;">
+      <img src="{% static 'core/images/error_404.png' %}" alt="404" style="max-width: 30%; height: auto;">
+  <br>
+
+  <h1 style="font-size: 3rem; color: #4CAF50" class="pt-5">Página no encontrada</h1>
+  <p style="font-size: 1.2rem;">La página que intentas visitar no existe o fue movida.</p>
+  <a href="{% url 'index' %}" class="btn btn-success pt-3">Volver al inicio</a>
+</div>
+{% endblock %}

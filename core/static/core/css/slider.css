@@ -1,0 +1,28 @@
+/* Estilos personalizados para noUiSlider tipo round */
+.slider-round {
+    height: 10px;
+}
+.slider-round .noUi-connect {
+    background: #6bb252;
+}
+.slider-round .noUi-handle {
+    height: 18px;
+    width: 18px;
+    top: -5px;
+    right: -9px;
+    border-radius: 9px;
+    background: #fff;
+    border: 2px solid #3a951b;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+}
+.slider-round .noUi-handle::before,
+.slider-round .noUi-handle::after {
+    display: none !important;
+    content: none !important;
+}
+#contenedor-slider {
+    width: 33%;
+    margin: 0 auto 2rem auto;
+    min-width: 220px;
+    max-width: 400px;
+}
