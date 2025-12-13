@@ -93,12 +93,14 @@ def registro_grupo_delivery(request):
             # mensaje visible en template
             messages.success(request, 'Registro exitoso. Ahora puede iniciar sesión en el panel de admin.')
             return redirect('index')
-        else:
-            # usuario vista página (get)
-            form = BaseRegisterForm()
+        # si el form no es válido, dejamos `form` con errores para renderizar abajo
+    else:
+        # GET: instanciar formulario vacío para mostrar en la página
+        form = BaseRegisterForm()
 
-        return render(request, 'cuentas/registro.html', {
-            'form': form,
-            'titulo': 'Registro Delivery',
-            'group_name': 'Delivery'
-        })
+    # Al final, siempre devolver una respuesta renderizada (GET o POST inválido)
+    return render(request, 'cuentas/registro.html', {
+        'form': form,
+        'titulo': 'Registro Delivery',
+        'group_name': 'Delivery'
+    })

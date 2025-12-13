@@ -5,6 +5,7 @@ from django.forms.models import BaseInlineFormSet
  
 from django.http import HttpResponseRedirect
 from django import forms
+from django.utils.html import format_html
 
 from .models import Pedido, PedidoItem
 from stock.models import ProductoStock
@@ -167,7 +168,7 @@ class PedidoAdminForm(forms.ModelForm):
 # modificaremos el comportamiendo default al guardar un registro
 class PedidoAdmin(admin.ModelAdmin):
 	# Mostrar total sin sufijo CLP en la lista
-	list_display = ('id', 'usuario', 'fecha', 'estado', 'zona', 'total')
+	list_display = ('id', 'usuario', 'repartidor', 'fecha', 'estado', 'zona', 'total')
 	list_filter = ('estado', 'fecha') # filtros disponibles
 	search_fields = ('usuario__username',) # podemos buscar por usuario
 	inlines = (PedidoItemInline,) # insertar la tabla inline previamente definida
@@ -176,7 +177,10 @@ class PedidoAdmin(admin.ModelAdmin):
 	form = PedidoAdminForm
 
 	class Media:
-		js = ('pedidos/js/pedido_item_inline.js', 'pedidos/js/pedido_zona.js',)
+		js = ('pedidos/js/pedido_item_inline.js', 'pedidos/js/pedido_zona.js', 'pedidos/js/pedido_claim.js',)
+
+	# Acciones disponibles en el changelist
+	actions = ('tomar_pedidos',)
 
 	# método que sobreescribe el guardado estándar de admin
 	# NOTA: los productItem (nuestros inline) aún no se guardan en la DB (solo estan en la request),
@@ -191,7 +195,21 @@ class PedidoAdmin(admin.ModelAdmin):
 	# Mostrar subtotal y total como campos de solo lectura en el admin (sin sufijo CLP)
 	# No mostramos `envio_display` en el formulario para evitar una fila extra;
 	# la información relevante se presenta en el helptext del campo `envio`.
-	readonly_fields = ('subtotal_items', 'total')
+	readonly_fields = ('subtotal_items', 'total', 'claim_button')
+
+	def claim_button(self, obj):
+		"""Campo readonly que muestra un botón para reclamar el pedido cuando aplique.
+
+		El botón es manejado por JS (`pedido_claim.js`) que hace POST al endpoint seguro.
+		"""
+		if not obj:
+			return ''
+		# mostrar solo si no tiene repartidor y está pendiente
+		if obj.repartidor is None and getattr(obj, 'estado', '') == 'pendiente':
+			return format_html('<a href="#" class="button" id="claim-btn" data-pk="{}">Tomar pedido</a>', obj.pk)
+		return ''
+
+	claim_button.short_description = 'Tomar pedido'
 
 	def zona(self, obj):
 		"""Mostrar etiqueta legible para la zona usando el nombre `zona` en el admin."""
@@ -212,10 +230,6 @@ class PedidoAdmin(admin.ModelAdmin):
 	zona.short_description = 'Zona'
 
 	def changeform_view(self, request, object_id=None, form_url='', extra_context=None):
-		"""Captura ValidationError lanzadas durante save/save_related y las muestra
-		como mensajes en la UI en lugar de mostrar el traceback.
-		Redirige de vuelta al formulario para mostrar los mensajes.
-		"""
 		if request.method == 'POST':
 			try:
 				return super().changeform_view(request, object_id, form_url, extra_context)
@@ -279,7 +293,6 @@ class PedidoAdmin(admin.ModelAdmin):
 		super().save_related(request, form, formsets, change)
 
 		# Aplicar cambios de stock según deltas (sin transacción)
-		# Aplicar cambios de stock según la diferencia entre lo previo y lo nuevo.
 		# Ajuste = prev - new
 		for pid in product_ids:
 			prev = prev_q.get(pid, 0)
@@ -336,6 +349,34 @@ class PedidoAdmin(admin.ModelAdmin):
 		for obj in queryset:
 			obj.delete()
 			count += 1
+
+	def tomar_pedidos(self, request, queryset):
+		"""Acción de admin: asigna los pedidos seleccionados al usuario que ejecuta la acción.
+
+		Se realiza dentro de una transacción y usando `select_for_update` para
+		prevenir race conditions cuando varios repartidores intentan reclamar al mismo tiempo.
+		Solo usuarios del grupo `Delivery` podrán reclamar; para otros devolverá mensaje.
+		"""
+		user = request.user
+		if not user.groups.filter(name='Delivery').exists() and not user.is_superuser:
+			self.message_user(request, 'No tienes permisos para tomar pedidos.', level=messages.ERROR)
+			return
+		from django.db import transaction
+		claimed = 0
+		with transaction.atomic():
+			# bloquear filas para los pedidos seleccionados
+			qs = queryset.select_for_update()
+			for pedido in qs:
+				if pedido.repartidor is None and pedido.estado == 'pendiente':
+					pedido.repartidor = user
+					pedido.save(update_fields=['repartidor'])
+					claimed += 1
+		if claimed:
+			self.message_user(request, f'Se asignaron {claimed} pedido(s) a {user.username}.')
+		else:
+			self.message_user(request, 'No se asignó ningún pedido (ya estaban tomados o no eran pendientes).')
+
+	tomar_pedidos.short_description = 'Tomar pedidos seleccionados (Delivery)'
 
 class PedidoItemAdmin(admin.ModelAdmin):
 	list_display = ('pedido', 'producto', 'cantidad')

@@ -1,5 +1,6 @@
 
-from django.http import JsonResponse, HttpResponseNotAllowed
+from django.http import JsonResponse
+from django.db import transaction
 
 from .models import Pedido, PedidoItem
 from tienda.models import Producto
@@ -39,14 +40,24 @@ def tomar_pedido(request, pedido_id: int):
 	if not user.groups.filter(name='Delivery').exists():
 		return JsonResponse({'error': 'No tienes permiso para asignarte pedidos.'}, status=403)
 
+	# usar transacción y lock para evitar race conditions al reclamar
 	try:
-		pedido = Pedido.objects.get(id=pedido_id)
+		with transaction.atomic():
+			pedido = Pedido.objects.select_for_update().get(id=pedido_id)
+			# validaciones
+			if pedido.repartidor and pedido.repartidor != user:
+				return JsonResponse({'error': 'Pedido ya asignado a otro repartidor.'}, status=403)
+			if pedido.estado != 'pendiente':
+				return JsonResponse({'error': 'Solo se pueden tomar pedidos en estado pendiente.'}, status=403)
+			if pedido.repartidor is None:
+				pedido.repartidor = user
+				pedido.save(update_fields=['repartidor'])
+				return JsonResponse({'ok': True, 'pedido_id': pedido.id, 'repartidor': user.username})
+			# si ya estaba asignado al mismo user, devolver ok
+			if pedido.repartidor == user:
+				return JsonResponse({'ok': True, 'pedido_id': pedido.id, 'repartidor': user.username})
+
 	except Pedido.DoesNotExist:
 		return JsonResponse({'error': 'Pedido no encontrado.'}, status=404)
-
-	if pedido.repartidor and pedido.repartidor != user:
-		return JsonResponse({'error': 'Pedido ya asignado a otro repartidor.'}, status=403)
-
-	pedido.repartidor = user
-	pedido.save(update_fields=['repartidor'])
-	return JsonResponse({'ok': True, 'pedido_id': pedido.id, 'repartidor': user.username})
+	except Exception:
+		return JsonResponse({'error': 'Error al intentar asignar el pedido.'}, status=500)

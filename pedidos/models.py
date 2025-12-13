@@ -144,6 +144,73 @@ class Pedido(models.Model):
 		return f"${self.total}"
 
 
+	def is_visible_to(self, user):
+		"""Determina si `user` puede ver este pedido.
+
+		Reglas:
+		- Superuser: siempre.
+		- Propietario (`usuario`): siempre.
+		- Repartidor asignado: solo el repartidor asignado.
+		- Miembros del grupo `Delivery`: pueden ver pedidos que *no* tengan
+		  repartidor asignado y estén en estado `pendiente` (para reclamar).
+		- Usuarios con permiso `pedidos.view_pedido`: acceso de fallback.
+
+		Devuelve `True` o `False`.
+		"""
+		if not user or getattr(user, 'is_anonymous', False):
+			return False
+		if getattr(user, 'is_superuser', False):
+			return True
+		if user == self.usuario:
+			return True
+		if self.repartidor and user == self.repartidor:
+			return True
+		# Delivery puede ver pedidos sin repartidor y pendientes
+		try:
+			if user.groups.filter(name='Delivery').exists():
+				if self.repartidor is None and self.estado == 'pendiente':
+					return True
+		except Exception:
+			# no fallar si el user no tiene groups por alguna razón
+			pass
+		# Permiso explícito como fallback
+		if hasattr(user, 'has_perm') and user.has_perm('pedidos.view_pedido'):
+			return True
+		return False
+
+
+	def assign_self(self, user):
+		"""Intentar autoasignar `user` como `repartidor` del pedido.
+
+		Condiciones para permitir la autoasignación:
+		- `user` no es anónimo.
+		- `self.repartidor` es `None` (no asignado aún).
+		- `self.estado` es 'pendiente'.
+		- `user` pertenece al grupo `Delivery`.
+
+		Si la asignación tiene éxito, guarda el pedido y devuelve `True`.
+		Si no está permitido, devuelve `False` sin modificar el pedido.
+
+		Nota: no maneja condiciones de concurrencia (race conditions). Para
+		entornos concurrentes use un bloqueo/`select_for_update` en la vista.
+		"""
+		if not user or getattr(user, 'is_anonymous', False):
+			return False
+		if self.repartidor is not None:
+			return False
+		if self.estado != 'pendiente':
+			return False
+		try:
+			if not user.groups.filter(name='Delivery').exists():
+				return False
+		except Exception:
+			return False
+		# Asignar y guardar mínimo de campos
+		self.repartidor = user
+		self.save(update_fields=['repartidor'])
+		return True
+
+
 
 
 class PedidoItem(models.Model):
@@ -176,7 +243,7 @@ class PedidoItem(models.Model):
 		"""Subtotal en moneda entera (precio * cantidad)."""
 		return int(self.precio or 0) * int(self.cantidad or 0)
 
-	@property
+	@staticmethod
 	def _format_clp(valor):
 		"""Formatea un entero a string tipo CLP con separador de miles: 12345 -> "$12.345".
 

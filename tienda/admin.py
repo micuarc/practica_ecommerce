@@ -14,7 +14,7 @@ class TiendaAdmin(admin.ModelAdmin):
         try:
             return obj.cantidad_disponible
         except Exception:
-            return '—'
+            return 'Ninguno'
     cantidad_disponible.short_description = 'Stock'
 
 
